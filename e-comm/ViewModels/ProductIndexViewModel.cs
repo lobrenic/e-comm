@@ -1,4 +1,4 @@
-﻿using e_comm.Models
+﻿using e_comm.Models;
 
 namespace e_comm.ViewModels
 {
