@@ -1,0 +1,66 @@
+﻿@model e_comm.Cart.ShoppingCart
+@{
+	ViewData["Title"] = "Cart";
+}
+
+<h1 class=""mb-4">Your cart</h1>
+
+@if (!Model.Items.Any())
+{
+	<p>Your cart is empty</p>
+	<a asp-controller="Products" asp-action="Index" class="btn btn-primary">Browse products</a>
+}
+else
+{
+	<table class="table align-middle">
+		<thead>
+			<tr>
+				<th>Product</th>
+				<th class="text-end">Price</th>
+				<th style="width: 220px;">Quantity</th>
+				<th class="text-end">Subtotal</th>
+				<th></th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach(var item in Model.Items)
+			{
+				<tr>
+					<td>
+						<a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+						class="text-decoration-none">@item.Name</a>
+					</td>
+					<td class="text-end">@item.Price.ToString("0.00")</td>
+					<td>
+						<form asp-controller="Cart" asp-action="UpdateQuantity" method="post"
+							class="d-flex gap-2">
+							<input type="hidden" name="productId" value="@item.ProductId"/>
+							<input type="number" name="quantity" value="@item.Quantity" min="0"
+								class="form-control from-control-sm"/>
+							<button type="submit" class="btn btn-sm btn-outline-secondary">Update</button>
+						</form>
+					</td>
+					<td class="text-end">@item.Total.ToString("0.00")</td>
+					<td class="text-end">
+						<form asp-controller="Cart" asp-action="Remove" method="post">
+							<input type="hidden" name="productId" value="@item.ProductId" />
+							<button type=submit" class="btn btn-sm btn-outline-danger">Remove</button>
+						</form>
+					</td>
+				</tr>
+			}
+		</tbody>
+		<tfoot>
+			<tr>
+				<th colspan="3" class="text-end">Total (@Model.ItemCount items)</th>
+				<th class="text-end">@Model.Total.ToString("0.00")</th>
+				<th></th>
+			</tr>
+		</tfoot>
+	</table>
+
+	<div class="d-flex justify-content-between">
+		<a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary">Continue shopping</a>
+		<button type="button" class="btn btn-success" disabled>Checkout (coming in phase 4)</button>
+	</div>
+}
