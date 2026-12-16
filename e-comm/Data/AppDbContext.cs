@@ -1,9 +1,10 @@
 ﻿using e_comm.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 namespace e_comm.Data
 
 {
-    public class AppDbContext:DbContext
+    public class AppDbContext:IdentityDbContext<ApplicationUser>
     {
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
         public DbSet<Product> Products { get; set; }
@@ -29,6 +30,14 @@ namespace e_comm.Data
             modelBuilder.Entity<Order>()
                 .Property(o => o.Total)
                 .HasPrecision(18, 2);
+            modelBuilder.Entity<Order>().HasOne(o => o.User)
+                .WithMany(u => u.Orders)
+                .HasForeignKey(o => o.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            modelBuilder.Entity<Product>()
+                .Property(p => p.Stock)
+                .IsConcurrencyToken();
+
             SeedData(modelBuilder);
         }
         private static void SeedData(ModelBuilder modelBuilder)

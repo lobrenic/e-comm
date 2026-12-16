@@ -1,5 +1,7 @@
-﻿@{
+﻿@using e_comm.Extensions
+@{
     var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var cartCount = Context.Session.GetCart().ItemCount;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -10,7 +12,7 @@
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/e_comm.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/e- comm.styles.css" asp-append-version="true" />
 </head>
 <body class="d-flex flex-column min-vh-100">
     <header>
@@ -31,7 +33,45 @@
                             <a class="nav-link text-dark @(currentController == "Products" ? "active fw-bold" : "")"
                                asp-area="" asp-controller="Products" asp-action="Index">Products</a>
                         </li>
+						<li class="nav-item">
+							<a class="nav-link text-dark @(currentController == "Cart" ? "active fw-bold" : "")"
+                                asp-area="" asp-controller="Cart" asp-action="Index">
+                                Cart
+                                @if (cartCount > 0)
+                                {
+                                    <span class="badge rounded-pill bg-primary ms-1">@cartCount</span>
+                                }
+                                </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link text-dark @(currentController == "Orders" ? "active fw-bold" : "")"
+                               asp-area="" asp-controller="Orders" asp-action="Index">My orders</a>
+                        </li>
                     </ul>
+
+					<ul class="navbar-view">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+					            <span class="nav-link text-muted">@User.Identity.Name</span>
+                            </li>
+                            <li class="nav-item">
+								<form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+									<button type="submit" class="nav-link btn btn-link text-dark">Logout</button>
+                                </form>
+                            </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+								    <a class="nav-link text-dark" asp-area="" asp-controller="Account"
+                                        asp-action="Login">Log in</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-dark" asp-area="" asp-controller="Account" asp-action="Register">Register</a>
+                                </li>
+                            }
+                        </ul>
                 </div>
             </div>
         </nav>
