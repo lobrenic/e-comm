@@ -1,5 +1,8 @@
 ﻿using e_comm.Data;
 using e_comm.Extensions;
+using e_comm.Models;
+using e_comm.Pricing;
+using e_comm.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,16 +11,28 @@ namespace e_comm.Controllers
     public class CartController : Controller
     {
         private readonly AppDbContext _context;
-
-        public CartController(AppDbContext context)
+        private readonly CartPricingService _pricing;
+        public CartController(AppDbContext context, CartPricingService pricing)
         {
             _context = context;
+            _pricing = pricing;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
             var cart = HttpContext.Session.GetCart();
-            return View(cart);
+            var couponCode = HttpContext.Session.GetString(CartKeys.Coupon);
+
+            var pricing = await _pricing.PriceAsync(cart, couponCode, ShippingMethod.Standard);
+
+            var viewModel = new CartViewModel
+            {
+                Cart = cart,
+                Price = pricing.Price,
+                CouponCode=couponCode
+            };
+
+            return View(viewModel);
         }
 
         [HttpPost]
@@ -107,6 +122,27 @@ namespace e_comm.Controllers
             {
                 return LocalRedirect(returnUrl);
             }
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult ApplyCoupon(string? code)
+        {
+            code = code?.Trim().ToUpperInvariant();
+
+            if (string.IsNullOrEmpty(code))
+                TempData["CartWarning"] = "Enter a coupon code.";
+            else
+                HttpContext.Session.SetString(CartKeys.Coupon, code);
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult RemoveCoupon()
+        {
+            HttpContext.Session.Remove(CartKeys.Coupon);
             return RedirectToAction(nameof(Index));
         }
     }

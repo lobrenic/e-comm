@@ -2,12 +2,14 @@ using e_comm.Data;
 using Microsoft.EntityFrameworkCore;
 using e_comm.Models;
 using Microsoft.AspNetCore.Identity;
+using e_comm.Pricing;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<CartPricingService>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 6;
@@ -32,7 +34,10 @@ builder.Services.AddSession(options =>
     options.Cookie.IsEssential = true;
 });
 var app = builder.Build();
-
+using(var scope = app.Services.CreateScope())
+{
+    await IdentitySeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+}
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

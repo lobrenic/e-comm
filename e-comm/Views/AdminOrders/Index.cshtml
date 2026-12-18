@@ -1,0 +1,52 @@
+﻿@using e_comm.Rules
+@model IEnumerable<e_comm.Models.Order>
+
+@{
+	ViewData["Title"] = "Admin: orders";
+
+}
+
+<h1 class="mb-4">All orders</h1>
+@if (!Model.Any())
+{
+	<p>There are no orders yet.</p>
+}
+else
+{
+	<table class="table align-middle">
+		<thead>
+			<tr>
+				<th>Order</th>
+				<th>Date</th>
+				<th>Customer</th>
+				<th>Status</th>
+				<th class="text-end">Items</th>
+				<th class="text-end">Total</th>
+				<th>Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach(var order in Model)
+			{
+				<tr>
+					<td>#@order.Id</td>
+					<td>@order.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+					<td>@order.User?.Email</td>
+					<td><span class="badge bg-secondary">@order.Status</span></td>
+					<td class="text-end">@order.Items.Sum(i => i.Quantity)</td>
+					<td class="text-end">@order.Total.ToString("0.00")</td>
+					<td class="d-flex gap-2">
+						@foreach (var next in OrderStatusRules.GetAdminAllowed(order.Status))
+						{
+							<form asp-controller="AdminOrders" asp-action="ChangeStatus" asp-route-id="@order.Id" method="post">
+								<input type="hidden" name="newStatus" value="@next" />
+								<button type="submit" class="btn btn-sm btn-outline-primary">Mark as @next</button>
+							</form>
+						}
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+}
+

@@ -12,7 +12,7 @@ namespace e_comm.Data
         public DbSet<ProductCategory> ProductCategories { get; set; }
         public DbSet<Order> Orders { get; set; }
         public DbSet<OrderItem> OrderItems { get; set; }
-
+        public DbSet<Coupon> Coupons { get; set; }
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -37,7 +37,31 @@ namespace e_comm.Data
             modelBuilder.Entity<Product>()
                 .Property(p => p.Stock)
                 .IsConcurrencyToken();
-
+            modelBuilder.Entity<Order>()
+                .Property(o => o.Status)
+                .HasConversion<string>();
+            modelBuilder.Entity<Order>()
+                .Property(o => o.Status)
+                .IsConcurrencyToken();
+            modelBuilder.Entity<Coupon>(entity =>
+            {
+                entity.Property(c => c.Type).HasConversion<string>();
+                entity.Property(c => c.Value).HasPrecision(18, 2);
+                entity.Property(c => c.MinimumSubtotal).HasPrecision(18, 2);
+                entity.Property(c => c.Code).HasMaxLength(50);
+                entity.Property(c => c.TimesUsed).IsConcurrencyToken();
+                entity.HasIndex(c => c.Code).IsUnique();
+            });
+            modelBuilder.Entity<Category>()
+                .Property(c => c.PromoPercent)
+                .HasPrecision(18, 2);
+            modelBuilder.Entity<Order>(entity =>
+            {
+                entity.Property(o => o.Subtotal).HasPrecision(18, 2);
+                entity.Property(o => o.DiscountAmount).HasPrecision(18, 2);
+                entity.Property(o => o.ShippingCost).HasPrecision(18, 2);
+                entity.Property(o => o.ShippingMethod).HasConversion<string>();
+            });
             SeedData(modelBuilder);
         }
         private static void SeedData(ModelBuilder modelBuilder)
@@ -45,7 +69,7 @@ namespace e_comm.Data
             modelBuilder.Entity<Category>().HasData(
                 new Category(1, "Electronics"),
                 new Category(2, "Home"),
-                new Category(3, "Sports"),
+                new Category(3, "Sports") { PromoPercent=15m},
                 new Category(4, "Gifts"));
 
             modelBuilder.Entity<Product>().HasData(
@@ -79,6 +103,13 @@ namespace e_comm.Data
                 new ProductCategory(11, 4, true),
                 new ProductCategory(12, 2, true),
                 new ProductCategory(12, 4, false)
+            );
+
+            modelBuilder.Entity<Coupon>().HasData(
+                new Coupon { Id = 1, Code = "WELCOME10", Type = CouponType.Percent, Value = 10m, MinimumSubtotal = 0m, IsActive = true },
+                new Coupon { Id = 2, Code = "SAVE5", Type = CouponType.FixedAmount, Value = 5m, MinimumSubtotal = 30m, IsActive = true },
+                new Coupon { Id = 3, Code = "OLD2020", Type = CouponType.Percent, Value = 20m, MinimumSubtotal = 0m, ExpiresAt = new DateTime(2020, 1, 1), IsActive = true },
+                new Coupon { Id = 4, Code = "ONCE", Type = CouponType.Percent, Value = 15m, MinimumSubtotal = 0m, MaxUses = 1, IsActive = true }
             );
         }
     }

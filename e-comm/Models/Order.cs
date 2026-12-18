@@ -7,7 +7,7 @@ namespace e_comm.Models
         public int Id {  get; set; }
         public DateTime CreatedAt { get; set; }
 
-        public string Status { get; set; }
+        public OrderStatus Status { get; set; }
 
         public decimal Total { get; set; }
 
@@ -16,8 +16,12 @@ namespace e_comm.Models
 
         public ICollection<OrderItem> Items { get; set; }
             = new List<OrderItem>();
-
-        public Order(int id, DateTime createdAt, string status, decimal total, string userId)
+        public decimal Subtotal { get; set; }
+        public decimal DiscountAmount { get; set; }
+        public string? CouponCode { get; set; }
+        public ShippingMethod ShippingMethod { get; set; }
+        public decimal ShippingCost { get; set; }
+        public Order(int id, DateTime createdAt, OrderStatus status, decimal total, string userId)
         {
             Id = id;
             CreatedAt = createdAt;

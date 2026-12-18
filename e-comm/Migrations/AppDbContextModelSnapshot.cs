@@ -219,6 +219,10 @@ namespace e_comm.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<decimal>("PromoPercent")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.ToTable("Categories");
@@ -227,22 +231,114 @@ namespace e_comm.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "Electronics"
+                            Name = "Electronics",
+                            PromoPercent = 0m
                         },
                         new
                         {
                             Id = 2,
-                            Name = "Home"
+                            Name = "Home",
+                            PromoPercent = 0m
                         },
                         new
                         {
                             Id = 3,
-                            Name = "Sports"
+                            Name = "Sports",
+                            PromoPercent = 15m
                         },
                         new
                         {
                             Id = 4,
-                            Name = "Gifts"
+                            Name = "Gifts",
+                            PromoPercent = 0m
+                        });
+                });
+
+            modelBuilder.Entity("e_comm.Models.Coupon", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("MaxUses")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("MinimumSubtotal")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("TimesUsed")
+                        .IsConcurrencyToken()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Value")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Coupons");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Code = "WELCOME10",
+                            IsActive = true,
+                            MinimumSubtotal = 0m,
+                            TimesUsed = 0,
+                            Type = "Percent",
+                            Value = 10m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Code = "SAVE5",
+                            IsActive = true,
+                            MinimumSubtotal = 30m,
+                            TimesUsed = 0,
+                            Type = "FixedAmount",
+                            Value = 5m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Code = "OLD2020",
+                            ExpiresAt = new DateTime(2020, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            IsActive = true,
+                            MinimumSubtotal = 0m,
+                            TimesUsed = 0,
+                            Type = "Percent",
+                            Value = 20m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Code = "ONCE",
+                            IsActive = true,
+                            MaxUses = 1,
+                            MinimumSubtotal = 0m,
+                            TimesUsed = 0,
+                            Type = "Percent",
+                            Value = 15m
                         });
                 });
 
@@ -252,11 +348,31 @@ namespace e_comm.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("CouponCode")
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Status")
+                    b.Property<decimal>("DiscountAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("ShippingCost")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ShippingMethod")
                         .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Subtotal")
+                        .HasPrecision(18, 2)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Total")
